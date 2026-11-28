@@ -1,0 +1,48 @@
+/* AUCENZA Blocks: pieces every section block shares. Loaded once per page, only where a block is used, and in the editor. */
+
+/* Box-sizing for our components (prefix auc-): the plugin must not depend on the theme for this */
+[class*="auc-"],
+[class*="auc-"] *,
+[class*="auc-"]::before,
+[class*="auc-"]::after,
+[class*="auc-"] *::before,
+[class*="auc-"] *::after {
+	box-sizing: border-box;
+}
+
+/* Sections butt together: beats core's 24px block gap between top-level blocks
+   (:root :where(.is-layout-constrained) > * prints after us at equal specificity) */
+:root .auc-section {
+	margin-block: 0;
+}
+
+/* Our sections set their own type; strip browser margins on the elements they use */
+.auc-section :where(h1, h2, h3, p, figure, ul) {
+	margin: 0;
+}
+
+/* Content container: same width and gutter as the header row, so every section lines up with the logo */
+.auc-container {
+	width: 100%;
+	max-width: calc(var(--wp--style--global--wide-size, 82.5rem) + var(--wp--preset--spacing--gutter) * 2);
+	margin-inline: auto;
+	padding-inline: var(--wp--preset--spacing--gutter);
+}
+
+/* Screen-reader-only text (duplicated from the theme so blocks work under any theme) */
+.auc-visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* Hidden with a class as well as [hidden]: SCF's editor preview drops boolean attributes */
+.auc-section .is-hidden {
+	display: none !important;
+}
