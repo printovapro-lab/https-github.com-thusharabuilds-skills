@@ -3,7 +3,7 @@ Theme Name: AUCENZA
 Theme URI: https://aucenza.com
 Description: AUCENZA child theme of Twenty Twenty-Five. Design tokens live in theme.json (generated from wp-build/tools/theme-source.json); header, footer and mobile menu are patterns in /patterns; page sections are blocks in the AUCENZA Blocks plugin. See AGENTS.md and DESIGN.md.
 Template: twentytwentyfive
-Version: 1.1.0
+Version: 1.1.1
 Requires at least: 7.0
 Text Domain: aucenza
 */
@@ -266,6 +266,13 @@ body {
 /* ==========================================================================
    4. Mobile menu overlay (parts/navigation-overlay.html → patterns/navigation-overlay.php)
    ========================================================================== */
+
+/* With an overlay part, core's fixed full-screen container has no background of its own:
+   paint it so the page never shows through, and let a long menu scroll on short screens */
+.auc-header .wp-block-navigation__responsive-container.is-menu-open {
+	background: var(--wp--preset--color--surface);
+	overflow-y: auto;
+}
 
 /* The overlay part fills the screen; the panel itself is laid out by the blocks */
 .auc-overlay {
