@@ -61,10 +61,12 @@ function auc_ops_disable_snippets( $args ) {
 			continue;
 		}
 		$meta['status'] = 'draft';
-		$res            = \FluentSnippets\App\Helpers\Helper::updateSnippet(
+		// FluentSnippets adds the opening tag itself and refuses PHP code that starts with one.
+		$code = 'PHP' === ( $meta['type'] ?? '' ) ? preg_replace( '/^\s*<\?php\s*/', '', $item['code'] ) : $item['code'];
+		$res  = \FluentSnippets\App\Helpers\Helper::updateSnippet(
 			array(
 				'meta'      => $meta,
-				'code'      => $item['code'],
+				'code'      => $code,
 				'file_name' => basename( $item['file'] ),
 			)
 		);
