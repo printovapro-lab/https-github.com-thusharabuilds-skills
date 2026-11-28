@@ -1,0 +1,366 @@
+/* Hero block (auc/hero): photo slideshow fading into ivory, moving words, gold italic word, floating card.
+   Every colour, size and space is a theme token, so Global Styles re-skins the hero too. */
+
+/* Component values: layout numbers that aren't design-system tokens, plus fades built from tokens */
+.wp-block-auc-hero {
+	--auc-hero-min-height: clamp(34rem, 78vh, 46rem);
+	--auc-hero-slide-duration: 1200ms;
+	--auc-hero-ease-slide: cubic-bezier(0.65, 0, 0.35, 1);
+	--auc-hero-dot-size: 0.5rem;
+	--auc-hero-dot-active: 1.75rem;
+	--auc-hero-dot-target: 1.5rem;
+	--auc-hero-control: 2.25rem;
+	--auc-hero-control-icon: 0.875rem;
+	--auc-hero-ticker-width: 26rem;
+	--auc-hero-ticker-duration: 20s;
+	--auc-hero-ticker-edge: 2rem;
+	--auc-hero-copy-width: 40rem;
+	--auc-hero-copy-width-compact: 32rem;
+	--auc-hero-lead-width: 30rem;
+	--auc-hero-card-width: 28rem;
+	--auc-hero-fade-mobile: linear-gradient(180deg,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 0%, transparent) 55%,
+		var(--wp--preset--color--surface-soft) 100%);
+	--auc-hero-fade: linear-gradient(90deg,
+		var(--wp--preset--color--surface-soft) 0%,
+		var(--wp--preset--color--surface-soft) 30%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 88%, transparent) 42%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 35%, transparent) 58%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 0%, transparent) 72%);
+	--auc-hero-fade-compact: linear-gradient(90deg,
+		var(--wp--preset--color--surface-soft) 0%,
+		var(--wp--preset--color--surface-soft) 44%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 85%, transparent) 56%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 30%, transparent) 70%,
+		color-mix(in srgb, var(--wp--preset--color--surface-soft) 0%, transparent) 82%);
+}
+
+/* Mobile first: copy, then photo, then the card overlapping the photo's lower edge.
+   The block paints its own ivory ground (no group wrapper needed). */
+.wp-block-auc-hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	background: var(--wp--preset--color--surface-soft);
+	color: var(--wp--preset--color--ink);
+}
+
+.wp-block-auc-hero .auc-hero__inner {
+	order: 1;
+	position: relative;
+	z-index: 1;
+	padding-block: var(--wp--preset--spacing--8);
+}
+
+/* ---- Slideshow: photos wait off the right edge and slide in ---- */
+.wp-block-auc-hero .auc-hero__media {
+	order: 2;
+	position: relative;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	background: var(--wp--preset--color--surface-deep);
+}
+.wp-block-auc-hero .auc-hero__media img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+	object-position: 70% center;
+	transform: translateX(100%);
+	transition: transform var(--auc-hero-slide-duration) var(--auc-hero-ease-slide);
+	will-change: transform;
+}
+.wp-block-auc-hero .auc-hero__media img.is-active {
+	transform: translateX(0);
+}
+/* Soft ivory fade so the copy area and the photo blend */
+.wp-block-auc-hero .auc-hero__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: var(--auc-hero-fade-mobile);
+	pointer-events: none;
+}
+/* Editor only: something to click when no photo is chosen yet */
+.wp-block-auc-hero .auc-hero__empty {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--wp--preset--color--ink-muted);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
+/* Pause button + one dot per photo (revealed by view.js) */
+.wp-block-auc-hero .auc-hero__controls {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--4);
+	margin-top: var(--wp--preset--spacing--3);
+}
+.wp-block-auc-hero .auc-hero__pause {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--auc-hero-control);
+	height: var(--auc-hero-control);
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--ink-subtle);
+	border-radius: var(--wp--custom--radius--pill);
+	background: transparent;
+	color: var(--wp--preset--color--accent-deep);
+	cursor: pointer;
+	transition: border-color var(--wp--custom--duration--fast) var(--wp--custom--ease),
+		background-color var(--wp--custom--duration--fast) var(--wp--custom--ease);
+}
+.wp-block-auc-hero .auc-hero__pause:hover {
+	border-color: var(--wp--preset--color--accent-deep);
+	background: var(--wp--preset--color--accent-soft);
+}
+.wp-block-auc-hero .auc-hero__pause .auc-icon {
+	width: var(--auc-hero-control-icon);
+	height: var(--auc-hero-control-icon);
+}
+/* Pause icon while playing, play icon while paused */
+.wp-block-auc-hero .auc-icon--play,
+.wp-block-auc-hero.is-paused .auc-icon--pause {
+	display: none;
+}
+.wp-block-auc-hero.is-paused .auc-icon--play {
+	display: block;
+}
+
+.wp-block-auc-hero .auc-hero__dots {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--1);
+	padding: 0;
+	list-style: none;
+}
+.wp-block-auc-hero .auc-hero__dots li {
+	margin: 0;
+}
+/* 24px tap target around an 8px dot */
+.wp-block-auc-hero .auc-hero__dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--auc-hero-dot-target);
+	height: var(--auc-hero-dot-target);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+.wp-block-auc-hero .auc-hero__dot::before {
+	content: "";
+	display: block;
+	width: var(--auc-hero-dot-size);
+	height: var(--auc-hero-dot-size);
+	border-radius: var(--wp--custom--radius--pill);
+	background: var(--wp--preset--color--ink-subtle);
+	transition: width var(--wp--custom--duration--base) var(--wp--custom--ease),
+		background-color var(--wp--custom--duration--base) var(--wp--custom--ease);
+}
+.wp-block-auc-hero .auc-hero__dot:hover::before {
+	background: var(--wp--preset--color--accent);
+}
+/* Current photo: a longer gold pill */
+.wp-block-auc-hero .auc-hero__dot[aria-current="true"]::before {
+	width: var(--auc-hero-dot-active);
+	background: var(--wp--preset--color--accent-deep);
+}
+
+/* Reduced motion: photos swap with a gentle fade instead of sliding */
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-auc-hero .auc-hero__media img {
+		transform: none !important;
+		opacity: 0;
+		transition: opacity var(--auc-hero-slide-duration) var(--wp--custom--ease);
+	}
+	.wp-block-auc-hero .auc-hero__media img.is-active {
+		opacity: 1;
+	}
+}
+
+/* ---- Moving words: the gold hairline stays put, the words slide right to left ---- */
+.wp-block-auc-hero .auc-hero__ticker {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--3);
+	max-width: 100%;
+	font-family: var(--wp--preset--font-family--body);
+	font-size: var(--wp--preset--font-size--xs);
+	font-weight: 500;
+	letter-spacing: var(--wp--custom--tracking--caps);
+	line-height: var(--wp--custom--leading--relaxed);
+	text-transform: uppercase;
+	color: var(--wp--preset--color--accent-deep);
+}
+.wp-block-auc-hero .auc-hero__ticker::before {
+	content: "";
+	flex: none;
+	width: var(--wp--preset--spacing--6);
+	height: 1px;
+	background: var(--wp--preset--color--accent);
+}
+/* Window with soft faded edges; never wider than the phone screen */
+.wp-block-auc-hero .auc-hero__ticker-window {
+	display: block;
+	overflow: hidden;
+	width: min(var(--auc-hero-ticker-width), calc(100vw - 2 * var(--wp--preset--spacing--gutter) - var(--wp--preset--spacing--6) - var(--wp--preset--spacing--3)));
+	-webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--auc-hero-ticker-edge), #000 calc(100% - var(--auc-hero-ticker-edge)), transparent 100%);
+	mask-image: linear-gradient(90deg, transparent 0, #000 var(--auc-hero-ticker-edge), #000 calc(100% - var(--auc-hero-ticker-edge)), transparent 100%);
+}
+.wp-block-auc-hero .auc-hero__ticker-track {
+	display: flex;
+	width: max-content;
+	animation: auc-hero-ticker var(--auc-hero-ticker-duration) linear infinite;
+}
+.wp-block-auc-hero .auc-hero__ticker-item {
+	padding-right: var(--wp--preset--spacing--3);
+	white-space: nowrap;
+}
+/* Stops when paused, on hover, or when the visitor asked for less motion */
+.wp-block-auc-hero.is-paused .auc-hero__ticker-track,
+.wp-block-auc-hero .auc-hero__ticker:hover .auc-hero__ticker-track {
+	animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-auc-hero .auc-hero__ticker-track {
+		animation: none;
+	}
+}
+@keyframes auc-hero-ticker {
+	from { transform: translateX(0); }
+	to { transform: translateX(-50%); }
+}
+
+/* ---- Copy ---- */
+.wp-block-auc-hero .auc-hero__copy {
+	display: grid;
+	gap: var(--wp--preset--spacing--5);
+	justify-items: start;
+	max-width: var(--auc-hero-copy-width);
+}
+/* The hero heading is the site's largest type: its size is the heroTitle custom token */
+.wp-block-auc-hero .auc-hero__title {
+	max-width: 11ch;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--custom--hero-title);
+	font-weight: 500;
+	line-height: var(--wp--custom--leading--tight);
+	letter-spacing: var(--wp--custom--tracking--tight);
+	color: var(--wp--preset--color--ink);
+}
+.wp-block-auc-hero .auc-hero__title-accent {
+	font-style: italic;
+	color: var(--wp--preset--color--accent-deep);
+}
+.wp-block-auc-hero .auc-hero__lead {
+	max-width: var(--auc-hero-lead-width);
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--xl);
+	font-weight: 400;
+	line-height: var(--wp--custom--leading--normal);
+	color: var(--wp--preset--color--ink-muted);
+}
+.wp-block-auc-hero .auc-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wp--preset--spacing--4);
+	margin-top: var(--wp--preset--spacing--2);
+}
+
+/* ---- Floating card ("03" + line of text) ---- */
+.wp-block-auc-hero .auc-hero__card-wrap {
+	order: 3;
+	position: relative;
+	z-index: 2;
+	margin-top: calc(-1 * var(--wp--preset--spacing--9));
+}
+.wp-block-auc-hero .auc-hero__card {
+	display: flex;
+	align-items: center;
+	gap: var(--wp--preset--spacing--5);
+	max-width: var(--auc-hero-card-width);
+	margin-left: auto;
+	padding: var(--wp--preset--spacing--5) var(--wp--preset--spacing--6);
+	background: var(--wp--preset--color--surface);
+	border-bottom: 3px solid var(--wp--preset--color--accent);
+	border-radius: var(--wp--custom--radius--sm);
+	box-shadow: var(--wp--preset--shadow--card);
+}
+.wp-block-auc-hero .auc-hero__card-num {
+	flex: none;
+	padding-right: var(--wp--preset--spacing--5);
+	border-right: 1px solid var(--wp--preset--color--line);
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--xxxl);
+	font-weight: 500;
+	line-height: 1;
+	color: var(--wp--preset--color--accent);
+}
+.wp-block-auc-hero .auc-hero__card-text {
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: 400;
+	line-height: var(--wp--custom--leading--snug);
+	color: var(--wp--preset--color--ink);
+}
+
+/* ---- Desktop (900px+): the photo fills the band, an ivory wash on the left carries the copy ---- */
+@media (min-width: 56.25em) {
+	.wp-block-auc-hero {
+		display: block;
+		min-height: var(--auc-hero-min-height);
+		/* room for the card that hangs half below the band */
+		margin-bottom: var(--wp--preset--spacing--9);
+	}
+	/* :root beats the section reset's margin-block: 0 in common.css */
+	:root .wp-block-auc-hero.auc-section {
+		margin-bottom: var(--wp--preset--spacing--9);
+	}
+	.wp-block-auc-hero .auc-hero__media {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+	}
+	.wp-block-auc-hero .auc-hero__media img {
+		object-position: right center;
+	}
+	.wp-block-auc-hero .auc-hero__media::after {
+		background: var(--auc-hero-fade);
+	}
+	.wp-block-auc-hero .auc-hero__inner {
+		display: flex;
+		align-items: center;
+		min-height: var(--auc-hero-min-height);
+		padding-block: var(--wp--preset--spacing--11);
+	}
+	.wp-block-auc-hero .auc-hero__card-wrap {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		margin-top: 0;
+		transform: translateY(50%);
+	}
+	.wp-block-auc-hero .auc-hero__card {
+		margin-right: 8%;
+	}
+}
+/* 900-1280px: wider wash and narrower copy so the heading never sits on the busy part of the photo */
+@media (min-width: 56.25em) and (max-width: 79.9375em) {
+	.wp-block-auc-hero .auc-hero__media::after {
+		background: var(--auc-hero-fade-compact);
+	}
+	.wp-block-auc-hero .auc-hero__copy {
+		max-width: var(--auc-hero-copy-width-compact);
+	}
+}

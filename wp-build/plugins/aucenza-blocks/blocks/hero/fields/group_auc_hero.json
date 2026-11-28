@@ -1,0 +1,116 @@
+{
+	"key": "group_auc_hero",
+	"title": "Hero",
+	"fields": [
+		{
+			"key": "field_auc_hero_image",
+			"label": "First photo",
+			"name": "image",
+			"type": "image",
+			"instructions": "Wide interior photo shown first. The text sits on the left, so keep the left side calm. Alt text comes from the Media Library.",
+			"return_format": "id",
+			"preview_size": "medium",
+			"library": "all",
+			"mime_types": "jpg,jpeg,png,webp,avif"
+		},
+		{
+			"key": "field_auc_hero_slides",
+			"label": "More photos (slideshow)",
+			"name": "slides",
+			"type": "gallery",
+			"instructions": "These slide in after the first photo, one every few seconds. Drag to reorder. Leave empty for a single still photo.",
+			"return_format": "id",
+			"preview_size": "thumbnail",
+			"library": "all",
+			"mime_types": "jpg,jpeg,png,webp,avif"
+		},
+		{
+			"key": "field_auc_hero_ticker",
+			"label": "Moving words above the heading",
+			"name": "ticker",
+			"type": "repeater",
+			"layout": "table",
+			"button_label": "Add word",
+			"sub_fields": [
+				{
+					"key": "field_auc_hero_ticker_text",
+					"label": "Word or phrase",
+					"name": "text",
+					"type": "text",
+					"parent_repeater": "field_auc_hero_ticker"
+				}
+			]
+		},
+		{
+			"key": "field_auc_hero_title_before",
+			"label": "Heading: start",
+			"name": "title_before",
+			"type": "text",
+			"instructions": "Words before the gold italic word, e.g. \"Discover, create and\"."
+		},
+		{
+			"key": "field_auc_hero_title_accent",
+			"label": "Heading: gold italic word",
+			"name": "title_accent",
+			"type": "text",
+			"instructions": "Shown in gold italic, e.g. \"elevate\"."
+		},
+		{
+			"key": "field_auc_hero_title_after",
+			"label": "Heading: end",
+			"name": "title_after",
+			"type": "text",
+			"instructions": "Words after the gold word, e.g. \"your everyday.\""
+		},
+		{
+			"key": "field_auc_hero_lead",
+			"label": "Intro text",
+			"name": "lead",
+			"type": "textarea",
+			"rows": 3,
+			"new_lines": ""
+		},
+		{
+			"key": "field_auc_hero_primary",
+			"label": "Main button (gold, with arrow)",
+			"name": "primary_link",
+			"type": "link",
+			"return_format": "array"
+		},
+		{
+			"key": "field_auc_hero_secondary",
+			"label": "Second button (outline, with bell)",
+			"name": "secondary_link",
+			"type": "link",
+			"return_format": "array"
+		},
+		{
+			"key": "field_auc_hero_note_number",
+			"label": "Floating card: number",
+			"name": "note_number",
+			"type": "text"
+		},
+		{
+			"key": "field_auc_hero_note_text",
+			"label": "Floating card: text",
+			"name": "note_text",
+			"type": "textarea",
+			"rows": 2,
+			"new_lines": ""
+		}
+	],
+	"location": [
+		[
+			{ "param": "block", "operator": "==", "value": "auc/hero" }
+		]
+	],
+	"menu_order": 0,
+	"position": "normal",
+	"style": "default",
+	"label_placement": "top",
+	"instruction_placement": "label",
+	"active": true,
+	"description": "Fields for the Hero block (AUCENZA Blocks plugin). Field keys are the contract with saved page data: never change them.",
+	"show_in_rest": 0,
+	"modified": 1795874400
+}
